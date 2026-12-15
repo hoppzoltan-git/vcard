@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#36563b">
+<meta name="robots" content="noindex, nofollow">
 <title>PVH – Digitális névjegyek</title>
 <style>
   :root {
@@ -130,7 +131,7 @@
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   }
   function initials(name) {
-    var p = String(name || '').trim().split(/\s+/);
+    var p = String(name || '').replace(/^dr\.?\s+/i, '').replace(/\s*\(.*\)$/, '').trim().split(/\s+/);
     return ((p[0] || '')[0] || '') + ((p[1] || '')[0] || '');
   }
   function telHref(p) {
@@ -197,7 +198,7 @@
       var list = contacts.filter(function (c) {
         if (d && (c.department || '').trim() !== d) return false;
         if (!term) return true;
-        return fold([c.name, c.title, c.department, c.email].join(' ')).indexOf(term) !== -1;
+        return fold([c.name, c.title, c.department, c.team, c.email].join(' ')).indexOf(term) !== -1;
       });
       document.getElementById('count').textContent = list.length + ' munkatárs';
       document.getElementById('list').innerHTML = list.length
@@ -245,7 +246,8 @@
       ? '<img class="photo" src="' + esc(c.photo) + '" alt="' + esc(c.name) + '">'
       : '<img class="logo" data-plogo alt="Pécsi Vagyonhasznosító Zrt. logó">';
     var rows = '';
-    if (c.phone) rows += row('tel:' + telHref(c.phone), ICON.tel, 'Telefon', prettyPhone(c.phone));
+    if (c.phone) rows += row('tel:' + telHref(c.phone), ICON.tel, 'Mobil', prettyPhone(c.phone));
+    if (c.phoneOffice) rows += row('tel:' + telHref(c.phoneOffice), ICON.tel, 'Vezetékes', prettyPhone(c.phoneOffice));
     if (c.email) rows += row('mailto:' + c.email, ICON.mail, 'E-mail', c.email);
     if (c.website) rows += row(c.website, ICON.web, 'Weboldal', c.website.replace(/^https?:\/\//, ''), true);
     if (c.linkedin) rows += row(c.linkedin, ICON.in, 'LinkedIn', 'LinkedIn-profil', true);
@@ -255,7 +257,8 @@
       '<article class="profile">' +
         '<div class="head">' + head +
           '<h2>' + esc(c.name) + '</h2>' +
-          '<p class="role">' + esc([c.title, c.department].filter(Boolean).join(' · ')) + '</p>' +
+          '<p class="role">' + esc(c.title || '') + '</p>' +
+          '<p class="role">' + esc([c.team, c.department].filter(Boolean).join(' · ')) + '</p>' +
           '<p class="role">' + esc(c.organization || '') + '</p>' +
         '</div>' +
         '<div class="body">' +
@@ -294,7 +297,11 @@
       if (seen[c.slug]) { console.warn('Ismétlődő slug, a második kimarad:', c.slug); return false; }
       seen[c.slug] = true;
       return true;
-    }).sort(function (a, b) { return a.name.localeCompare(b.name, 'hu'); });
+    }).sort(function (a, b) {
+      var ka = ((a.familyName || '') + ' ' + (a.givenName || '') + ' ' + a.name).trim();
+      var kb = ((b.familyName || '') + ' ' + (b.givenName || '') + ' ' + b.name).trim();
+      return ka.localeCompare(kb, 'hu');
+    });
   }
 
   setLogo(document.querySelector('[data-logo]'));

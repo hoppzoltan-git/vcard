@@ -59,7 +59,11 @@ elválasztva kell beírni. Minta:
     "title": "Beosztás",
     "organization": "Pécsi Vagyonhasznosító Zrt.",
     "department": "Szervezeti egység neve",
-    "phone": "+36721234567",
+    "prefix": "",
+    "nickname": "",
+    "team": "Csoport neve",
+    "phone": "+36301234567",
+    "phoneOffice": "+3672518620",
     "email": "minta.janos@pvh.hu",
     "website": "",
     "linkedin": "",
@@ -72,7 +76,13 @@ Szabályok:
     Kiadott slugot később ne változtass, mert a kártyák arra mutatnak.
   - familyName / givenName: a névjegy (vCard) helyes névsorrendjéhez.
     Ha üresen hagyod, a név első szava lesz a családnév.
-  - phone: nemzetközi formátumban (+36…), szóköz nélkül is jó.
+  - phone: céges mobil, phoneOffice: vezetékes szám; nemzetközi formátumban (+36…).
+    Belső mellék (pl. „(737)”) önmagában nem hívható, ezért nem kerül be.
+  - prefix: pl. "dr." (a vCardban előtagként jelenik meg).
+  - nickname: becenév, pl. "Tünde".
+  - team: csoport / témaszám-megnevezés, a profilon az egység mellett látszik.
+  - Férjezett „-né” névnél a familyName a teljes név (pl. "Strung Györgyné"),
+    a givenName üres.
   - department: ha legalább egy munkatársnál ki van töltve, a címtárban
     megjelenik a szervezeti egység szerinti szűrő.
   - photo: opcionális, pl. "/photos/minta-janos.jpg" (a fájlt a photos mappába

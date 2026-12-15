@@ -14,7 +14,7 @@ function esc(v) {
 // Magyar névsorrend: első szó a családnév, a többi az utónév,
 // hacsak a rekord nem ad meg familyName / givenName mezőt.
 function splitName(c) {
-  if (c.familyName || c.givenName) return [c.familyName || '', c.givenName || ''];
+  if (c.familyName) return [c.familyName || '', c.givenName || ''];
   const parts = String(c.name || '').trim().split(/\s+/);
   return [parts.shift() || '', parts.join(' ')];
 }
@@ -49,18 +49,21 @@ function buildVCard(c) {
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
-    `N;CHARSET=UTF-8:${esc(fam)};${esc(given)};;;`,
+    `N;CHARSET=UTF-8:${esc(fam)};${esc(given)};;${esc(c.prefix)};`,
     `FN;CHARSET=UTF-8:${esc(c.name)}`,
   ];
-  if (c.organization || c.department)
-    lines.push(`ORG;CHARSET=UTF-8:${esc(c.organization)}${c.department ? ';' + esc(c.department) : ''}`);
+  if (c.nickname) lines.push(`NICKNAME;CHARSET=UTF-8:${esc(c.nickname)}`);
+  const org = [c.organization, c.department, c.team].filter(Boolean).map(esc).join(';');
+  if (org) lines.push(`ORG;CHARSET=UTF-8:${org}`);
   if (c.title) lines.push(`TITLE;CHARSET=UTF-8:${esc(c.title)}`);
-  if (c.phone) lines.push(`TEL;TYPE=WORK,VOICE:${normPhone(c.phone)}`);
+  if (c.phone) lines.push(`TEL;TYPE=CELL,VOICE:${normPhone(c.phone)}`);
+  if (c.phoneOffice) lines.push(`TEL;TYPE=WORK,VOICE:${normPhone(c.phoneOffice)}`);
   if (c.email) lines.push(`EMAIL;TYPE=INTERNET,WORK:${esc(c.email)}`);
   if (c.website) lines.push(`URL:${esc(c.website)}`);
   if (c.linkedin) lines.push(`X-SOCIALPROFILE;TYPE=linkedin:${esc(c.linkedin)}`);
   lines.push('END:VCARD');
-  return lines.map(fold).join('\r\n') + '\r\n';
+  // Sorhajtogatás nélkül: a hosszú sorokat minden névjegykezelő elfogadja, a hajtogatást néhány régebbi Android nem.
+  return lines.join('\r\n') + '\r\n';
 }
 
 module.exports = (req, res) => {
